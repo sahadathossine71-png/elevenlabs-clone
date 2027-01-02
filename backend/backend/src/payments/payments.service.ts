@@ -4,7 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+<<<<<<< HEAD
 import { and, asc, eq, gte } from 'drizzle-orm';
+=======
+import { and, asc, eq } from 'drizzle-orm';
+>>>>>>> auth-fixes
 import { DatabaseService } from '../database/database.service.js';
 import { paymentTransactions, usageLedger } from '../db/schema.js';
 import type { User } from '../db/schema.js';
@@ -22,6 +26,7 @@ type CreatePaymentInput = {
   senderInfo?: string | null;
 };
 
+<<<<<<< HEAD
 function creditsForPlanGrant(description: string): number {
   if (description.startsWith('Max plan ')) {
     return PAYMENT_PLANS.max.monthlyCredits;
@@ -33,6 +38,10 @@ function creditsForPlanGrant(description: string): number {
     return PAYMENT_PLANS.plus.monthlyCredits;
   }
   return 0;
+=======
+function normalizeTrxId(trxId: string): string {
+  return trxId.trim().toUpperCase();
+>>>>>>> auth-fixes
 }
 
 @Injectable()
@@ -40,6 +49,10 @@ export class PaymentsService {
   constructor(private readonly database: DatabaseService) {}
 
   async create(user: User, input: CreatePaymentInput) {
+<<<<<<< HEAD
+=======
+    const trxId = normalizeTrxId(input.trxId);
+>>>>>>> auth-fixes
     const [transaction] = await this.database.db
       .insert(paymentTransactions)
       .values({
@@ -48,7 +61,11 @@ export class PaymentsService {
         planId: input.planId,
         amountBdt: PAYMENT_PLANS[input.planId].amountBdt,
         method: input.method,
+<<<<<<< HEAD
         trxId: input.trxId,
+=======
+        trxId,
+>>>>>>> auth-fixes
         senderInfo: input.senderInfo?.trim() || null,
       })
       .onConflictDoNothing({ target: paymentTransactions.trxId })
@@ -81,8 +98,13 @@ export class PaymentsService {
   }
 
   async review(trxId: string, status: PaymentReviewStatus) {
+<<<<<<< HEAD
     return this.database.db.transaction(async (tx) => {
       const reviewedAt = new Date();
+=======
+    trxId = normalizeTrxId(trxId);
+    return this.database.db.transaction(async (tx) => {
+>>>>>>> auth-fixes
       const [transaction] = await tx
         .update(paymentTransactions)
         .set({ status, reviewedAt: new Date() })
@@ -130,6 +152,7 @@ export class PaymentsService {
         }
 
         const plan = PAYMENT_PLANS[transaction.planId];
+<<<<<<< HEAD
         const monthStart = new Date(
           Date.UTC(reviewedAt.getUTCFullYear(), reviewedAt.getUTCMonth(), 1),
         );
@@ -164,6 +187,18 @@ export class PaymentsService {
             description: `${plan.name} plan payment ${trxId}`,
           });
         }
+=======
+        // Every separately verified payment purchases a fresh credit allowance.
+        // Repeated or lower-tier purchases therefore still add their full credits.
+        await tx.insert(usageLedger).values({
+          userId: transaction.userId,
+          type: 'grant',
+          status: 'settled',
+          creditsDelta: plan.monthlyCredits,
+          characters: 0,
+          description: `${plan.name} plan payment ${trxId}`,
+        });
+>>>>>>> auth-fixes
       }
 
       return { trx_id: trxId, status };
@@ -171,6 +206,10 @@ export class PaymentsService {
   }
 
   async getStatus(trxId: string) {
+<<<<<<< HEAD
+=======
+    trxId = normalizeTrxId(trxId);
+>>>>>>> auth-fixes
     const [transaction] = await this.database.db
       .select({ status: paymentTransactions.status })
       .from(paymentTransactions)

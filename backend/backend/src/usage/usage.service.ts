@@ -53,12 +53,21 @@ export class UsageService {
 
     const [granted] = await db
       .select({
+<<<<<<< HEAD
         // Payment grant descriptions determine the highest plan for this month.
+=======
+        // Highest purchased tier determines the displayed plan; all grant rows
+        // contribute credits because each verified payment is a separate purchase.
+>>>>>>> auth-fixes
         planRank: sql<number>`coalesce(max(case
           when ${usageLedger.description} like 'Max plan %' then 3
           when ${usageLedger.description} like 'Pro plan %' then 2
           when ${usageLedger.description} like 'Plus plan %' then 1
           else 0 end), 0)`,
+<<<<<<< HEAD
+=======
+        grantedCredits: sql<number>`coalesce(sum(${usageLedger.creditsDelta}), 0)`,
+>>>>>>> auth-fixes
       })
       .from(usageLedger)
       .where(
@@ -98,7 +107,11 @@ export class UsageService {
     const creditsLimit =
       plan.id === 'free'
         ? this.monthlyCredits()
+<<<<<<< HEAD
         : PAYMENT_PLANS[plan.id].monthlyCredits;
+=======
+        : Number(granted?.grantedCredits ?? 0);
+>>>>>>> auth-fixes
     const creditsUsed = Math.max(0, -Number(spent?.net ?? 0));
     const pendingCredits = Number(pending?.total ?? 0);
 

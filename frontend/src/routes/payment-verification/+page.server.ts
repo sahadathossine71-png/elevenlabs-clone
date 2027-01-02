@@ -10,7 +10,11 @@ export const actions: Actions = {
 		const text = (key: string) => String(data.get(key) ?? '').trim();
 		const plan = plans.find((p) => p.id === text('plan'));
 		const method = paymentMethods.find((m) => m === text('method'));
+<<<<<<< HEAD
 		const trxId = text('trx_id');
+=======
+		const trxId = text('trx_id').toUpperCase();
+>>>>>>> auth-fixes
 		const senderInfo = text('sender_info');
 		const token = text('access_token');
 

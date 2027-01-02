@@ -4,10 +4,21 @@ import { DatabaseService } from '../database/database.service.js';
 import { ModelsService } from '../models/models.service.js';
 import { UsageService } from './usage.service.js';
 
+<<<<<<< HEAD
 async function createService(planRank: number, monthlyCredits?: number) {
   const results = [
     [{ net: '-250' }],
     [{ planRank }],
+=======
+async function createService(
+  planRank: number,
+  monthlyCredits?: number,
+  grantedCredits = 20_000,
+) {
+  const results = [
+    [{ net: '-250' }],
+    [{ planRank, grantedCredits }],
+>>>>>>> auth-fixes
     [{ total: '250' }],
     [{ total: '0' }],
   ];
@@ -53,6 +64,19 @@ describe('UsageService monthly plan limits', () => {
     });
   });
 
+<<<<<<< HEAD
+=======
+  it('adds credits from separately verified purchases to the monthly limit', async () => {
+    const service = await createService(2, undefined, 120_000);
+
+    await expect(service.getSummary('user-id')).resolves.toMatchObject({
+      planId: 'pro',
+      creditsLimit: 120_000,
+      creditsRemaining: 119_750,
+    });
+  });
+
+>>>>>>> auth-fixes
   it('uses the configured free allowance when there is no paid plan', async () => {
     const service = await createService(0, 8_000);
 
