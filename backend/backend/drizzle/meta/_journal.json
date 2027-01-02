@@ -50,8 +50,6 @@
       "when": 1798793959501,
       "tag": "0006_gigantic_deadpool",
       "breakpoints": true
-<<<<<<< HEAD
-=======
     },
     {
       "idx": 7,
@@ -59,7 +57,6 @@
       "when": 1798848000000,
       "tag": "0007_payment_credit_and_trx_normalization",
       "breakpoints": true
->>>>>>> auth-fixes
     }
   ]
 }
